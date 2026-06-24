@@ -1,66 +1,158 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { prisma } from "@/lib/db";
+import Navbar from "@/components/Navbar";
+import HeroSection from "@/components/HeroSection";
+import CuisineCarousel from "@/components/CuisineCarousel";
+import Footer from "@/components/Footer";
+import Link from "next/link";
+import { Star, Clock, Crown } from "lucide-react";
 
-export default function Home() {
+export default async function HomePage() {
+  const restaurants = await prisma.restaurant.findMany({
+    orderBy: { rating: "desc" },
+    take: 8,
+  });
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
+    <>
+      <Navbar />
+      <main>
+        <HeroSection />
+        <CuisineCarousel />
+
+        {/* Popular Restaurants Section */}
+        <section style={{ padding: "48px 24px", maxWidth: "var(--max-width)", margin: "0 auto" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "28px" }}>
+            <h2
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "1.5rem",
+                fontWeight: 700,
+                color: "var(--foreground)",
+              }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
+              Popular Restaurants Near You
+            </h2>
+            <Link
+              href="/restaurants"
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: "0.875rem",
+                fontWeight: 600,
+                color: "var(--brand-primary)",
+              }}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+              View all →
+            </Link>
+          </div>
+
+          <div className="grid-responsive">
+            {restaurants.map((restaurant) => (
+              <Link href={`/restaurants/${restaurant.slug}`} key={restaurant.id}>
+                <div className="card-gradient" style={{ padding: 0, overflow: "hidden" }}>
+                  {/* Cover Image */}
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "100%",
+                      height: "180px",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <img
+                      src={restaurant.coverImage}
+                      alt={restaurant.name}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        transition: "transform 0.4s ease",
+                      }}
+                      loading="lazy"
+                    />
+                    {restaurant.isPremium && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 12,
+                          right: 12,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          padding: "4px 10px",
+                          background: "linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(251, 191, 36, 0.9))",
+                          color: "#ffffff",
+                          borderRadius: "var(--border-radius-full)",
+                          fontSize: "0.6875rem",
+                          fontWeight: 700,
+                          fontFamily: "var(--font-display)",
+                          backdropFilter: "blur(4px)",
+                        }}
+                      >
+                        <Crown size={12} /> Premium
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Info */}
+                  <div style={{ padding: "16px 20px" }}>
+                    <h3
+                      style={{
+                        fontFamily: "var(--font-display)",
+                        fontSize: "1.125rem",
+                        fontWeight: 700,
+                        marginBottom: 6,
+                        color: "var(--foreground)",
+                      }}
+                    >
+                      {restaurant.name}
+                    </h3>
+                    <p
+                      style={{
+                        fontSize: "0.8125rem",
+                        color: "var(--neutral-500)",
+                        marginBottom: 12,
+                      }}
+                    >
+                      {restaurant.cuisine} • {restaurant.address}
+                    </p>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 16,
+                        fontSize: "0.8125rem",
+                      }}
+                    >
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          fontWeight: 600,
+                          color: "var(--brand-accent)",
+                        }}
+                      >
+                        <Star size={14} fill="currentColor" /> {restaurant.rating}
+                      </span>
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
+                          color: "var(--neutral-500)",
+                        }}
+                      >
+                        <Clock size={14} /> {restaurant.deliveryTime} min
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }
