@@ -36,16 +36,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const savedCart = localStorage.getItem("cravebite_cart");
     const savedResId = localStorage.getItem("cravebite_cart_resId");
     const savedResName = localStorage.getItem("cravebite_cart_resName");
-    if (savedCart) {
-      try {
-        setCartItems(JSON.parse(savedCart));
-      } catch (e) {
-        console.error(e);
+    const timer = setTimeout(() => {
+      if (savedCart) {
+        try {
+          setCartItems(JSON.parse(savedCart));
+        } catch (e) {
+          console.error(e);
+        }
       }
-    }
-    if (savedResId) setRestaurantId(savedResId);
-    if (savedResName) setRestaurantName(savedResName);
-    setMounted(true);
+      if (savedResId) setRestaurantId(savedResId);
+      if (savedResName) setRestaurantName(savedResName);
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   // Save cart to localStorage when state changes
@@ -66,13 +69,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = (item: Omit<CartItem, "quantity">, resId: string, resName: string) => {
     // If adding from a different restaurant, clear cart
-    let isCleared = false;
     if (restaurantId && restaurantId !== resId) {
       if (window.confirm(`Your cart contains items from "${restaurantName}". Would you like to clear your cart and add items from "${resName}" instead?`)) {
         setCartItems([{ ...item, quantity: 1 }]);
         setRestaurantId(resId);
         setRestaurantName(resName);
-        isCleared = true;
       } else {
         return false;
       }

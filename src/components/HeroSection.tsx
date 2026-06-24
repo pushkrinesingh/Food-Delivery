@@ -30,8 +30,11 @@ export default function HeroSection() {
       delay: `${Math.random() * 5}s`,
       duration: `${Math.random() * 4 + 4}s`,
     }));
-    setParticles(generated);
-    setMounted(true);
+    const timer = setTimeout(() => {
+      setParticles(generated);
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -179,10 +182,9 @@ export default function HeroSection() {
                   left: p.left,
                   top: p.top,
                   fontSize: p.size,
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  ["--delay" as any]: p.delay,
-                  ["--duration" as any]: p.duration,
-                } as React.CSSProperties}
+                  "--delay": p.delay,
+                  "--duration": p.duration,
+                } as React.CSSProperties & Record<string, string>}
               >
                 {p.emoji}
               </span>
