@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# AI assistant files
+CLAUDE.md
+AGENTS.md
+
+#Project Documentation
+food_ordering_vibe_guide.md
